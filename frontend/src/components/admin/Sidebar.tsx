@@ -8,6 +8,7 @@ import {
     MessageSquare,
     Cookie,
     CalendarCheck2,
+    Inbox,
     ChevronLeft,
     ChevronRight
 } from "lucide-react";
@@ -44,6 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         { id: "communication", label: "Communication Preferences", icon: MessageSquare },
         { id: "cookies", label: "Cookie Consents", icon: Cookie },
         { id: "event-attendance", label: "Event Attendance Hub", icon: CalendarCheck2 },
+        { id: "form-submissions", label: "Form Submissions", icon: Inbox },
     ];
 
     const handleItemClick = (id: string) => {

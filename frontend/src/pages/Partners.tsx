@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import { useEffect, useState, type ElementType } from "react";
 import { ArrowRight, Globe, Heart, Mail, Rocket, Shield, Target, Zap } from "lucide-react";
 import { contentManagerService } from "../services/contentManager";
+import { formSubmissionsService } from "../services/formSubmissions";
 import type { PartnerIconKey, PartnersPageContent } from "../types/content";
-import { devLog } from "../utils/logger";
 
 const iconMap: Record<PartnerIconKey, ElementType> = {
   target: Target,
@@ -37,11 +37,33 @@ const Partners = () => {
     document.getElementById("application-form")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Keep existing behavior until form backend integration is introduced.
-    devLog("Partner application submitted:", formState);
-    alert(content.formSuccessMessage);
+    try {
+      await formSubmissionsService.submitPartner({
+        firstName: formState.firstName,
+        lastName: formState.lastName,
+        email: formState.email,
+        company: formState.company,
+        website: formState.website || undefined,
+        partnerLimit: formState.partnerLimit || undefined,
+        country: formState.country || undefined,
+        message: formState.message || undefined,
+      });
+      alert(content.formSuccessMessage);
+      setFormState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        company: "",
+        website: "",
+        partnerLimit: content.formCompanySizeOptions[0] ?? "1-10 employees",
+        country: content.formDefaultCountry,
+        message: "",
+      });
+    } catch {
+      alert("Unable to submit. Please try again later.");
+    }
   };
 
   return (

@@ -13,6 +13,7 @@ import communicationRouter from "./modules/communication/communication.routes";
 import cookieConsentsRouter from "./modules/cookies/cookieConsents.routes";
 import siteContentRouter from "./modules/siteContent/siteContent.routes";
 import translationRouter from "./modules/translation/translation.routes";
+import formSubmissionsRouter from "./modules/formSubmissions/formSubmissions.routes";
 
 const app = express();
 
@@ -70,6 +71,7 @@ app.use("/api/communication-preferences", communicationRouter);
 app.use("/api/cookie-consents", cookieConsentsRouter);
 app.use("/api/site-content", siteContentRouter);
 app.use("/api/translation", translationRouter);
+app.use("/api/form-submissions", formSubmissionsRouter);
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({

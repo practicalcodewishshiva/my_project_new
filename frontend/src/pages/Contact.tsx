@@ -4,7 +4,7 @@ import {
   ShieldCheck,
   CheckCircle
 } from "lucide-react";
-import emailjs from "emailjs-com";
+import { formSubmissionsService } from "../services/formSubmissions";
 
 
 
@@ -32,33 +32,32 @@ const Contact = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-
-    emailjs
-      .send(
-        import.meta.env.VITE_EMAIL_SERVICE,
-        import.meta.env.VITE_EMAIL_TEMPLATE,
-        { ...formData },
-        import.meta.env.VITE_EMAIL_PUBLIC
-      )
-      .then(() => {
-        setIsSubmitted(true);
-        setIsLoading(false);
-        setFormData({
-          name: "",
-          lastname: "",
-          email: "",
-          company: "",
-          reason: "",
-          message: ""
-        });
-      })
-      .catch(() => {
-        setIsLoading(false);
-        alert("Unable to process your request. Please try again later.");
+    try {
+      await formSubmissionsService.submitContact({
+        name: formData.name,
+        lastname: formData.lastname,
+        email: formData.email,
+        company: formData.company || undefined,
+        reason: formData.reason,
+        message: formData.message,
       });
+      setIsSubmitted(true);
+      setFormData({
+        name: "",
+        lastname: "",
+        email: "",
+        company: "",
+        reason: "",
+        message: "",
+      });
+    } catch {
+      alert("Unable to process your request. Please try again later.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleChange = (

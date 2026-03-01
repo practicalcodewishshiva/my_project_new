@@ -25,7 +25,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import { devLog } from "../utils/logger";
+import { formSubmissionsService } from "../services/formSubmissions";
 
 // Testimonials Section Component
 const Testimonials = () => {
@@ -315,70 +315,19 @@ const ContactForm = () => {
     { value: "other", label: "Other" },
   ];
 
-  const submitToHubSpot = async (data: typeof formData) => {
-    const portalId = "242436478"; // Replace with your HubSpot portal ID
-    const formGuid = "a90a1936-b5d2-4092-bc4c-f9c48170ac3d"; // Replace with your HubSpot form GUID
-
-    const hubspotData = {
-      fields: [
-        {
-          name: "firstname",
-          value: data.firstName,
-        },
-        {
-          name: "lastname",
-          value: data.lastName,
-        },
-        {
-          name: "email",
-          value: data.email,
-        },
-        {
-          name: "contact_reason",
-          value: data.reason,
-        },
-        {
-          name: "message",
-          value: data.message,
-        },
-      ],
-      context: {
-        pageUri: window.location.href,
-        pageName: document.title,
-        hutk: document.cookie
-          .split(";")
-          .find((c) => c.trim().startsWith("hubspotutk="))
-          ?.split("=")[1],
-      },
-    };
-
-    const response = await fetch(
-      `https://api.hsforms.com/submissions/v3/integration/submit/${portalId}/${formGuid}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(hubspotData),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "Failed to submit form");
-    }
-
-    return response.json();
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
     try {
-      devLog("Submitting to HubSpot:", formData);
-      await submitToHubSpot(formData);
+      await formSubmissionsService.submitConnectWithUs({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        reason: formData.reason,
+        message: formData.message,
+      });
 
       setSubmitStatus("success");
       setFormData({

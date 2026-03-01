@@ -7,21 +7,37 @@ const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAR
 const MAX_NODE_TEXT_LENGTH = 180;
 const MAX_BATCH_SIZE = 20;
 
+/** Maps UI locale (e.g. en-US, en-GB) to API target code. English variants all use "en" (no translation). */
+export const toApiTargetLang = (code: string): string => {
+  const c = code.toLowerCase().trim();
+  if (c === "en" || c === "en-us" || c === "en-gb") return SOURCE_LANGUAGE;
+  return c;
+};
+
 const originalTextByNode = new WeakMap<Text, string>();
 const translationCache = new Map<string, string>();
 
 const normalizeText = (value: string) => value.replace(/\s+/g, " ").trim();
 
 export const getPreferredLanguage = () => {
-  if (typeof window === "undefined") return SOURCE_LANGUAGE;
-  return (window.localStorage.getItem(STORAGE_KEY) || SOURCE_LANGUAGE).toLowerCase();
+  if (typeof window === "undefined") return "en";
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return (stored && stored.trim()) || "en";
 };
 
 export const setPreferredLanguage = (lang: string) => {
   if (typeof window === "undefined") return;
-  const normalized = lang.toLowerCase().trim();
+  const normalized = lang.trim();
   window.localStorage.setItem(STORAGE_KEY, normalized);
+  applyDocumentLang(normalized);
   window.dispatchEvent(new CustomEvent(LANGUAGE_EVENT, { detail: { lang: normalized } }));
+};
+
+/** Set <html lang="..."> for accessibility and SEO. */
+export const applyDocumentLang = (code: string) => {
+  if (typeof document === "undefined") return;
+  const lang = code.trim() || "en";
+  document.documentElement.lang = lang;
 };
 
 const isIgnoredNode = (node: Text) => {
@@ -74,8 +90,10 @@ const chunk = <T,>(items: T[], size: number) => {
 };
 
 export const applyLanguageToPage = async (targetLang: string) => {
-  const normalizedTarget = targetLang.toLowerCase().trim();
-  if (normalizedTarget === SOURCE_LANGUAGE) {
+  const apiTarget = toApiTargetLang(targetLang);
+  applyDocumentLang(targetLang);
+
+  if (apiTarget === SOURCE_LANGUAGE) {
     restoreOriginalEnglish();
     return;
   }
@@ -93,22 +111,22 @@ export const applyLanguageToPage = async (targetLang: string) => {
   }
 
   const uniqueTexts = Array.from(new Set(Array.from(normalizedByNode.values())));
-  const textsToRequest = uniqueTexts.filter((text) => !translationCache.has(`${SOURCE_LANGUAGE}:${normalizedTarget}:${text}`));
+  const textsToRequest = uniqueTexts.filter((text) => !translationCache.has(`${SOURCE_LANGUAGE}:${apiTarget}:${text}`));
 
   for (const batch of chunk(textsToRequest, MAX_BATCH_SIZE)) {
     try {
       const response = await translationService.translateBatch({
         sourceLang: SOURCE_LANGUAGE,
-        targetLang: normalizedTarget,
+        targetLang: apiTarget,
         texts: batch,
       });
       for (const pair of response.data) {
-        const key = `${SOURCE_LANGUAGE}:${normalizedTarget}:${pair.sourceText}`;
+        const key = `${SOURCE_LANGUAGE}:${apiTarget}:${pair.sourceText}`;
         translationCache.set(key, pair.translatedText || pair.sourceText);
       }
     } catch {
       for (const text of batch) {
-        translationCache.set(`${SOURCE_LANGUAGE}:${normalizedTarget}:${text}`, text);
+        translationCache.set(`${SOURCE_LANGUAGE}:${apiTarget}:${text}`, text);
       }
     }
   }
@@ -116,7 +134,7 @@ export const applyLanguageToPage = async (targetLang: string) => {
   for (const node of nodes) {
     const normalized = normalizedByNode.get(node);
     if (!normalized) continue;
-    const key = `${SOURCE_LANGUAGE}:${normalizedTarget}:${normalized}`;
+    const key = `${SOURCE_LANGUAGE}:${apiTarget}:${normalized}`;
     const translated = translationCache.get(key);
     if (!translated) continue;
 

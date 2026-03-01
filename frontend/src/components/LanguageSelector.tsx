@@ -3,51 +3,39 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { applyLanguageToPage, getPreferredLanguage, languageEvents, setPreferredLanguage } from "../utils/i18nRuntime";
 
-interface Language {
+export interface Language {
   code: string;
   name: string;
   marker: string;
 }
 
-const languages: Language[] = [
+const LANGUAGES_INDIA: Language[] = [
   { code: "en", name: "English", marker: "EN" },
-  { code: "as", name: "Assamese", marker: "AS" },
-  { code: "awa", name: "Awadhi", marker: "AWA" },
-  { code: "bn", name: "Bengali", marker: "BN" },
-  { code: "bho", name: "Bhojpuri", marker: "BHO" },
-  { code: "brx", name: "Bodo", marker: "BRX" },
-  { code: "bra", name: "Braj", marker: "BRA" },
-  { code: "doi", name: "Dogri", marker: "DOI" },
-  { code: "gom", name: "Goan Konkani", marker: "GOM" },
-  { code: "gon", name: "Gondi", marker: "GON" },
-  { code: "gu", name: "Gujarati", marker: "GU" },
   { code: "hi", name: "Hindi", marker: "HI" },
-  { code: "hoc", name: "Ho", marker: "HOC" },
-  { code: "kn", name: "Kannada", marker: "KN" },
-  { code: "ks", name: "Kashmiri", marker: "KS" },
-  { code: "kha", name: "Khasi", marker: "KHA" },
-  { code: "mag", name: "Magahi", marker: "MAG" },
-  { code: "mai", name: "Maithili", marker: "MAI" },
-  { code: "ml", name: "Malayalam", marker: "ML" },
-  { code: "mni", name: "Manipuri", marker: "MNI" },
-  { code: "mr", name: "Marathi", marker: "MR" },
-  { code: "lus", name: "Mizo", marker: "LUS" },
-  { code: "ne", name: "Nepali", marker: "NE" },
-  { code: "or", name: "Odia", marker: "OR" },
-  { code: "pa", name: "Punjabi", marker: "PA" },
-  { code: "sa", name: "Sanskrit", marker: "SA" },
-  { code: "sat", name: "Santali", marker: "SAT" },
-  { code: "sd", name: "Sindhi", marker: "SD" },
-  { code: "si", name: "Sinhala", marker: "SI" },
-  { code: "ta", name: "Tamil", marker: "TA" },
   { code: "te", name: "Telugu", marker: "TE" },
-  { code: "tcy", name: "Tulu", marker: "TCY" },
+  { code: "ta", name: "Tamil", marker: "TA" },
+  { code: "kn", name: "Kannada", marker: "KN" },
+  { code: "ml", name: "Malayalam", marker: "ML" },
+  { code: "bn", name: "Bengali", marker: "BN" },
+  { code: "mr", name: "Marathi", marker: "MR" },
+  { code: "gu", name: "Gujarati", marker: "GU" },
+  { code: "pa", name: "Punjabi", marker: "PA" },
   { code: "ur", name: "Urdu", marker: "UR" },
+  { code: "or", name: "Odia", marker: "OR" },
+  { code: "as", name: "Assamese", marker: "AS" },
+  { code: "ne", name: "Nepali", marker: "NE" },
+  { code: "sd", name: "Sindhi", marker: "SD" },
 ];
 
-const fallbackLanguage = languages[0];
-const findLanguage = (code: string) =>
-  languages.find((lang) => lang.code.toLowerCase() === code.toLowerCase()) || fallbackLanguage;
+const fallbackLanguage = LANGUAGES_INDIA[0];
+const findLanguage = (code: string): Language => {
+  if (!code || !code.trim()) return fallbackLanguage;
+  const c = code.trim().toLowerCase();
+  const byCode = LANGUAGES_INDIA.find((lang) => lang.code.toLowerCase() === c);
+  if (byCode) return byCode;
+  if (c === "en-us" || c === "en-gb") return LANGUAGES_INDIA[0];
+  return fallbackLanguage;
+};
 
 const LanguageSelector = ({ mobile = false }: { mobile?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -81,6 +69,25 @@ const LanguageSelector = ({ mobile = false }: { mobile?: boolean }) => {
     await applyLanguageToPage(lang.code);
   };
 
+  const renderLanguageList = () =>
+    LANGUAGES_INDIA.map((lang) => (
+      <button
+        key={lang.code}
+        onClick={() => void handleLanguageSelect(lang)}
+        className={`nav-clean flex items-center justify-between w-full px-4 py-2.5 text-sm transition-colors duration-150 ${
+          selectedLang.code === lang.code
+            ? "bg-[#1cd35c]/10 text-[#1cd35c]"
+            : "text-gray-300 hover:bg-white/5 hover:text-white"
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-semibold min-w-[3rem]">{lang.marker}</span>
+          <span>{lang.name}</span>
+        </div>
+        {selectedLang.code === lang.code && <Check className="w-4 h-4" />}
+      </button>
+    ));
+
   if (mobile) {
     return (
       <div className="w-full mt-4 border-t border-white/10 pt-4">
@@ -103,7 +110,7 @@ const LanguageSelector = ({ mobile = false }: { mobile?: boolean }) => {
               className="overflow-hidden"
             >
               <div className="grid grid-cols-2 gap-2 p-2 max-h-60 overflow-y-auto custom-scrollbar">
-                {languages.map((lang) => (
+                {LANGUAGES_INDIA.map((lang) => (
                   <button
                     key={lang.code}
                     onClick={() => void handleLanguageSelect(lang)}
@@ -133,7 +140,7 @@ const LanguageSelector = ({ mobile = false }: { mobile?: boolean }) => {
         aria-label="Select Language"
       >
         <Globe className="w-4 h-4" />
-        <span>{selectedLang.code}</span>
+        <span>{selectedLang.marker}</span>
         <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
@@ -144,29 +151,13 @@ const LanguageSelector = ({ mobile = false }: { mobile?: boolean }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 z-50 mt-2 w-64 bg-gray-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+            className="absolute right-0 z-50 mt-2 w-72 bg-gray-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden"
           >
             <div className="max-h-80 overflow-y-auto custom-scrollbar py-2">
               <div className="px-3 pb-2 mb-2 border-b border-white/10">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Select Language</span>
+                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">భాష / Language</span>
               </div>
-              {languages.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => void handleLanguageSelect(lang)}
-                  className={`nav-clean flex items-center justify-between w-full px-4 py-2.5 text-sm transition-colors duration-150 ${
-                    selectedLang.code === lang.code
-                      ? "bg-[#1cd35c]/10 text-[#1cd35c]"
-                      : "text-gray-300 hover:bg-white/5 hover:text-white"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold min-w-8">{lang.marker}</span>
-                    <span>{lang.name}</span>
-                  </div>
-                  {selectedLang.code === lang.code && <Check className="w-4 h-4" />}
-                </button>
-              ))}
+              {renderLanguageList()}
             </div>
           </motion.div>
         )}

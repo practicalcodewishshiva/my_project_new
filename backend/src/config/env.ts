@@ -42,6 +42,8 @@ const environmentSchema = z.object({
   RIGHTS_MANAGER_EMAIL: z.string().email().trim().optional(),
   DASHBOARD_URL: z.string().url().trim().optional(),
   ENABLE_RIGHTS_EMAIL_NOTIFICATIONS: booleanFromEnv,
+  COMPANY_EMAIL: z.string().email().trim().optional(),
+  ENABLE_APPLICANT_EMAIL_NOTIFICATIONS: booleanFromEnv,
   BHASHINI_UDYAT_KEY: z.string().trim().optional(),
   BHASHINI_INTERFACE_API_KEY: z.string().trim().optional(),
   BHASHINI_BASE_URL: z.string().url().trim().optional(),

@@ -7,7 +7,8 @@ export type AdminProcessId =
   | "rights-management"
   | "communication-preferences"
   | "cookie-consents"
-  | "event-attendance";
+  | "event-attendance"
+  | "form-submissions";
 
 export interface AdminActivityItem {
   id: string;
@@ -57,6 +58,7 @@ const PROCESS_BLUEPRINT: Record<AdminProcessId, { title: string; totalSteps: num
   "communication-preferences": { title: "Communication Preferences", totalSteps: 3 },
   "cookie-consents": { title: "Cookie Consents", totalSteps: 3 },
   "event-attendance": { title: "Event Attendance Hub", totalSteps: 4 },
+  "form-submissions": { title: "Form Submissions", totalSteps: 3 },
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));

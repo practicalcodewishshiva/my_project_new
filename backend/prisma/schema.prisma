@@ -179,6 +179,46 @@ model SiteContentState {
   @@map("site_content_state")
 }
 
+model ConnectWithUsSubmission {
+  id        String   @id @db.VarChar(80)
+  firstName String   @map("first_name") @db.VarChar(120)
+  lastName  String   @map("last_name") @db.VarChar(120)
+  email     String   @db.VarChar(255)
+  reason    String   @db.VarChar(120)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("connect_with_us_submissions")
+}
+
+model ContactSubmission {
+  id        String   @id @db.VarChar(80)
+  name      String   @db.VarChar(120)
+  lastname  String   @db.VarChar(120)
+  email     String   @db.VarChar(255)
+  company   String?  @db.VarChar(180)
+  reason    String   @db.VarChar(120)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_submissions")
+}
+
+model PartnerSubmission {
+  id           String   @id @db.VarChar(80)
+  firstName    String   @map("first_name") @db.VarChar(120)
+  lastName     String   @map("last_name") @db.VarChar(120)
+  email        String   @db.VarChar(255)
+  company      String   @db.VarChar(180)
+  website      String?  @db.VarChar(500)
+  partnerLimit String?  @map("partner_limit") @db.VarChar(120)
+  country      String?  @db.VarChar(120)
+  message      String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("partner_submissions")
+}
+
 enum UserRole {
   admin
   editor

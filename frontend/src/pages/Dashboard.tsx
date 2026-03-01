@@ -10,6 +10,7 @@ import RightsRequestsDashboard from "../components/admin/RightsRequestsDashboard
 import CommunicationPreferencesDashboard from "../components/admin/CommunicationPreferencesDashboard";
 import CookieConsentsDashboard from "../components/admin/CookieConsentsDashboard";
 import EventAttendanceHub from "../components/admin/EventAttendanceHub";
+import FormSubmissionsDashboard from "../components/admin/FormSubmissionsDashboard";
 import AnimatedLogoutButton from "../components/admin/AnimatedLogoutButton";
 import AdminModuleBoundary from "../components/admin/AdminModuleBoundary";
 import { initializeAdminSession, trackAdminActivity, type AdminProcessId } from "../utils/adminActivityTracker";
@@ -20,6 +21,7 @@ import {
   CalendarCheck2,
   Cookie,
   FileText,
+  Inbox,
   Menu,
   MessageSquare,
   Moon,
@@ -68,6 +70,11 @@ const sectionConfig: Record<string, SectionConfig> = {
     title: "Event Attendance Hub",
     subtitle: "Monitor registrations, attendance, and no-shows by event",
     icon: CalendarCheck2,
+  },
+  "form-submissions": {
+    title: "Form Submissions",
+    subtitle: "Connect With Us, Contact, and Partners form submissions",
+    icon: Inbox,
   },
 };
 
@@ -145,6 +152,7 @@ const Dashboard = () => {
     communication: { title: "Communication Preferences", processId: "communication-preferences" },
     cookies: { title: "Cookie Consents", processId: "cookie-consents" },
     "event-attendance": { title: "Event Attendance Hub", processId: "event-attendance" },
+    "form-submissions": { title: "Form Submissions", processId: "form-submissions" },
   };
   const processToSection: Record<AdminProcessId, string> = {
     dashboard: "dashboard",
@@ -154,6 +162,7 @@ const Dashboard = () => {
     "communication-preferences": "communication",
     "cookie-consents": "cookies",
     "event-attendance": "event-attendance",
+    "form-submissions": "form-submissions",
   };
 
   const handleSectionChange = (section: string) => {
@@ -210,6 +219,9 @@ const Dashboard = () => {
     }
     if (activeSection === "event-attendance") {
       return <EventAttendanceHub />;
+    }
+    if (activeSection === "form-submissions") {
+      return <FormSubmissionsDashboard />;
     }
     return <SectionPlaceholder section={activeSection} />;
   };

@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import path from "path";
 import { ZodError } from "zod";
 import { applicantsService } from "./applicants.service";
+import { applicantEmailService } from "./applicantEmail.service";
+import { jobsService } from "../jobs/jobs.service";
 import {
   addNoteSchema,
   assignTaskSchema,
@@ -47,6 +49,9 @@ export const applicantsController = {
     if (!parsed.success) return badRequest(res, parsed.error);
     try {
       const data = await applicantsService.create(parsed.data);
+      const job = await jobsService.getById(data.jobId);
+      const jobTitle = job?.title ?? "the position you applied for";
+      void applicantEmailService.sendOnApplication(data, jobTitle);
       return res.status(201).json({ success: true, data });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {

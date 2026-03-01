@@ -5,7 +5,7 @@ import Layout from "./components/Layout";
 import { LazyMotion, domAnimation } from "framer-motion";
 import { devLog } from "./utils/logger";
 import AppErrorBoundary from "./components/common/AppErrorBoundary";
-import { applyLanguageToPage, getPreferredLanguage, languageEvents } from "./utils/i18nRuntime";
+import { applyDocumentLang, applyLanguageToPage, getPreferredLanguage, languageEvents } from "./utils/i18nRuntime";
 
 // Lazy load all page components for better performance
 const Home = lazy(() => import("./pages/Home"));
@@ -258,8 +258,14 @@ function RouteChangeTracker() {
   }, [location]);
 
   useEffect(() => {
+    applyDocumentLang(getPreferredLanguage());
+  }, []);
+
+  useEffect(() => {
     const applySelectedLanguage = () => {
-      void applyLanguageToPage(getPreferredLanguage());
+      const lang = getPreferredLanguage();
+      applyDocumentLang(lang);
+      void applyLanguageToPage(lang);
     };
 
     applySelectedLanguage();
